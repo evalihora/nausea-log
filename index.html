@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nausea Log">
+  <meta name="description" content="A private, on-device nausea and symptom tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Nausea Log</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--ink:#182230;--muted:#687586;--line:#e7ebf1;--blue:#2878df;--blue-soft:#eaf2ff;--red:#d65b67;--green:#268568;--shadow:0 5px 22px rgba(30,48,75,.055)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+    header{padding:calc(20px + env(safe-area-inset-top)) 20px 14px;max-width:760px;margin:auto}
+    .eyebrow{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--muted);text-transform:uppercase}
+    h1{font-size:30px;letter-spacing:-.7px;margin:5px 0 4px} h2{font-size:19px;margin:0 0 14px;letter-spacing:-.2px}
+    .sub{color:var(--muted);font-size:14px;line-height:1.45}
+    main{max-width:760px;margin:auto;padding:0 14px 28px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label,.field-label{display:block;font-size:13px;font-weight:650;margin:13px 0 7px}
+    input,select,textarea{width:100%;border:1px solid #dce2ea;border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-height:45px}
+    textarea{min-height:76px;resize:vertical}
+    input[type=range]{padding:0;accent-color:var(--blue);border:0}
+    input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--blue);margin:0}
+    .chips{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .chip{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:#fff;min-height:42px}
+    button{border:0;border-radius:13px;padding:13px 16px;font:650 15px inherit;cursor:pointer}
+    .primary{background:var(--blue);color:#fff;width:100%;margin-top:16px}
+    .secondary{background:var(--blue-soft);color:#1e63b9}
+    .quiet{background:#f1f3f6;color:#344054}
+    .danger{background:#fff0f1;color:#b13e4a}
+    .tabs{position:fixed;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;z-index:5}
+    .tab{background:transparent;color:var(--muted);font-size:12px;flex:1;max-width:180px;padding:8px 4px}
+    .tab.active{color:var(--blue);background:var(--blue-soft)}
+    .tab span{display:block;font-size:19px;margin-bottom:3px}
+    .view{display:none}.view.active{display:block}
+    .score{font-size:32px;font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums}
+    .entry{border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0;background:#fff}
+    .tag{display:inline-block;background:#f0f3f8;color:#526174;border-radius:99px;padding:5px 9px;font-size:12px;margin:4px 4px 0 0}
+    .muted{color:var(--muted)} .small{font-size:12px;line-height:1.45}.empty{text-align:center;padding:26px 12px;color:var(--muted)}
+    .stat{font-size:27px;font-weight:750;letter-spacing:-.5px}.statlabel{font-size:12px;color:var(--muted);margin-top:3px}
+    .barrow{display:grid;grid-template-columns:90px 1fr 28px;gap:8px;align-items:center;margin:11px 0;font-size:12px}
+    .bar{height:9px;background:#edf1f6;border-radius:9px;overflow:hidden}.fill{height:100%;background:#6b9fe8;border-radius:9px}
+    .notice{background:#f0f6ff;border:1px solid #dceaff;padding:12px;border-radius:13px;color:#385779;font-size:12px;line-height:1.5}
+    .hidden{display:none!important}
+    @media(min-width:620px){main{padding:0 22px 35px}.card{padding:22px}.chips{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Personal health journal</div>
+  <div class="row"><div><h1>Nausea Log</h1><div class="sub">Notice patterns, one entry at a time.</div></div><div style="font-size:30px">◉</div></div>
+</header>
+<main>
+  <section id="log" class="view active">
+    <div class="card">
+      <div class="row"><h2>Log an episode</h2><span class="tag">New entry</span></div>
+      <div class="grid">
+        <div><label for="date">Date</label><input id="date" type="date"></div>
+        <div><label for="time">Time</label><input id="time" type="time"></div>
+      </div>
+      <div class="row" style="margin-top:18px"><label for="severity" style="margin:0">Nausea severity</label><div class="score"><span id="severityVal">5</span><span style="font-size:14px;color:var(--muted)"> / 10</span></div></div>
+      <input id="severity" type="range" min="0" max="10" value="5">
+      <div class="row small muted"><span>None</span><span>Moderate</span><span>Severe</span></div>
+      <label for="duration">How long did it last?</label>
+      <select id="duration"><option>Less than 15 minutes</option><option>15–30 minutes</option><option selected>30–60 minutes</option><option>1–3 hours</option><option>3–6 hours</option><option>More than 6 hours</option><option>Ongoing / not sure</option></select>
+    </div>
+    <div class="card">
+      <h2>Possible triggers</h2><p class="small muted">Choose anything that might be relevant. It's okay to select “not sure”.</p>
+      <div id="triggers" class="chips"></div>
+      <label for="otherTrigger">Other possible trigger</label><input id="otherTrigger" placeholder="Add your own">
+    </div>
+    <div class="card">
+      <h2>Food, drink & medication</h2>
+      <label for="food">What did you eat or drink beforehand?</label><textarea id="food" placeholder="What, roughly when, and how long since your last meal?"></textarea>
+      <label for="meds">Medication (if relevant)</label><textarea id="meds" placeholder="Name, dose if known, and time taken"></textarea>
+    </div>
+    <div class="card">
+      <h2>Other symptoms</h2><div id="symptoms" class="chips"></div>
+      <label for="otherSymptom">Other symptom</label><input id="otherSymptom" placeholder="Add your own">
+    </div>
+    <div class="card">
+      <h2>What helped?</h2><div id="relief" class="chips"></div>
+      <label for="otherRelief">Something else?</label><input id="otherRelief" placeholder="Add your own">
+      <label for="notes">Additional notes</label><textarea id="notes" placeholder="What were you doing? Did it start suddenly or gradually?"></textarea>
+      <button class="primary" id="save">Save episode</button>
+    </div>
+    <p class="small muted" style="text-align:center">You can log multiple episodes on the same day. Entries stay on this device unless you export or back them up.</p>
+  </section>
+
+  <section id="history" class="view">
+    <div class="card">
+      <div class="row"><h2>History</h2><span class="tag" id="count">0 entries</span></div>
+      <div class="grid"><div><label for="fromDate">From</label><input id="fromDate" type="date"></div><div><label for="toDate">To</label><input id="toDate" type="date"></div></div>
+      <label for="search">Search notes / triggers</label><input id="search" placeholder="e.g. breakfast, stress, headache">
+      <div id="entries"></div>
+    </div>
+  </section>
+
+  <section id="insights" class="view">
+    <div class="card"><h2>At a glance</h2><div class="grid">
+      <div><div class="stat" id="totalStat">0</div><div class="statlabel">Episodes logged</div></div>
+      <div><div class="stat" id="avgStat">—</div><div class="statlabel">Average severity</div></div>
+      <div><div class="stat" id="daysStat">0</div><div class="statlabel">Days with entries</div></div>
+      <div><div class="stat" id="lastStat">—</div><div class="statlabel">Most recent entry</div></div>
+    </div></div>
+    <div class="card"><h2>Possible trigger frequency</h2><p class="small muted">This counts what you selected, not proven causes. Patterns need repeated observations.</p><div id="triggerStats"></div></div>
+    <div class="card"><h2>Severity over time</h2><div id="severityChart"></div></div>
+  </section>
+
+  <section id="export" class="view">
+    <div class="card">
+      <h2>Export for your doctor</h2>
+      <p class="sub">Create a CSV spreadsheet or a JSON backup of your entries. You choose when and where to share the file.</p>
+      <button class="primary" id="csv">Export entries as CSV</button>
+      <button class="secondary" style="width:100%;margin-top:10px" id="json">Download JSON backup</button>
+      <label for="restore" style="margin-top:22px">Restore from a JSON backup</label><input id="restore" type="file" accept="application/json">
+      <p class="small muted">CSV is convenient for spreadsheets and appointments. JSON preserves all fields and can be imported back into this app.</p>
+    </div>
+    <div class="card">
+      <h2>Your privacy</h2>
+      <div class="notice"><strong>On-device by design.</strong> Entries are stored in this browser on this iPhone. This app does not send them to a server or use analytics. Anyone with access to your unlocked phone/browser may be able to view them. Deleting website data or clearing Safari history/website data may erase entries, so export backups regularly.</div>
+      <button class="danger" style="width:100%;margin-top:14px" id="clear">Delete all entries</button>
+    </div>
+  </section>
+</main>
+<nav class="tabs">
+  <button class="tab active" data-view="log"><span>＋</span>Log</button>
+  <button class="tab" data-view="history"><span>▤</span>History</button>
+  <button class="tab" data-view="insights"><span>◷</span>Insights</button>
+  <button class="tab" data-view="export"><span>⇧</span>Export</button>
+</nav>
+<script>
+const KEY='nausea-log-entries-v1';
+const triggerOptions=['Food / meal','Possible gluten exposure','Empty stomach','Medication','Stress / anxiety','Poor sleep','Strong smells','Travel / movement','Heat','Physical activity','Menstrual cycle','Illness / infection','Unknown'];
+const symptomOptions=['Vomiting','Abdominal pain','Bloating','Heartburn / reflux','Dizziness','Headache','Diarrhea','Loss of appetite','Excess saliva','Fatigue'];
+const reliefOptions=['Eating something','Drinking water','Resting','Fresh air','Medication','Ginger / peppermint','Bathroom','Nothing helped'];
+let entries=load();
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function options(id,items){$(id).innerHTML=items.map(x=>`<label class="chip"><input type="checkbox" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}
+function selected(id){return [...$(id).querySelectorAll('input:checked')].map(x=>x.value)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='history')renderHistory();if(view==='insights')renderInsights()}
+options('triggers',triggerOptions);options('symptoms',symptomOptions);options('relief',reliefOptions);
+$('date').value=localDate();$('time').value=`${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`;
+$('severity').addEventListener('input',()=> $('severityVal').textContent=$('severity').value);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+$('save').addEventListener('click',()=>{
+ const date=$('date').value,time=$('time').value;if(!date||!time){alert('Please add a date and time.');return}
+ const e={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date,time,severity:Number($('severity').value),duration:$('duration').value,triggers:[...selected('triggers'),$('otherTrigger').value.trim()].filter(Boolean),food:$('food').value.trim(),medication:$('meds').value.trim(),symptoms:[...selected('symptoms'),$('otherSymptom').value.trim()].filter(Boolean),relief:[...selected('relief'),$('otherRelief').value.trim()].filter(Boolean),notes:$('notes').value.trim(),createdAt:new Date().toISOString()};
+ entries.push(e);persist();alert('Episode saved on this device.');
+ ['otherTrigger','food','meds','otherSymptom','otherRelief','notes'].forEach(id=>$(id).value='');document.querySelectorAll('#triggers input,#symptoms input,#relief input').forEach(x=>x.checked=false);$('severity').value=5;$('severityVal').textContent='5';$('duration').value='30–60 minutes';$('date').value=localDate();$('time').value=`${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`;
+});
+function renderHistory(){
+ const q=$('search').value.toLowerCase(),from=$('fromDate').value,to=$('toDate').value;
+ const list=[...entries].filter(e=>(!from||e.date>=from)&&(!to||e.date<=to)&&(!q||JSON.stringify(e).toLowerCase().includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ $('count').textContent=`${list.length} ${list.length===1?'entry':'entries'}`;
+ $('entries').innerHTML=list.length?list.map(e=>`<article class="entry"><div class="row"><strong>${esc(e.date)} · ${esc(e.time)}</strong><strong style="color:${e.severity>=8?'#c34d5b':e.severity>=5?'#b17a22':'#268568'}">${e.severity}/10</strong></div><div class="small muted">${esc(e.duration)}</div>${tags('Triggers',e.triggers)}${e.food?`<p class="small"><b>Food / drink:</b> ${esc(e.food)}</p>`:''}${e.medication?`<p class="small"><b>Medication:</b> ${esc(e.medication)}</p>`:''}${tags('Symptoms',e.symptoms)}${tags('Relief',e.relief)}${e.notes?`<p class="small"><b>Notes:</b> ${esc(e.notes)}</p>`:''}<button class="quiet small" style="margin-top:9px" data-delete="${esc(e.id)}">Delete entry</button></article>`).join(''):'<div class="empty">No matching entries yet.</div>';
+ $('entries').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this entry?')){entries=entries.filter(e=>e.id!==b.dataset.delete);persist();renderHistory()}}));
+}
+function tags(label,arr){return arr?.length?`<div class="small" style="margin-top:8px"><b>${label}:</b><br>${arr.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
+['search','fromDate','toDate'].forEach(id=>$(id).addEventListener('input',renderHistory));
+function renderInsights(){
+ const n=entries.length,avg=n?(entries.reduce((s,e)=>s+e.severity,0)/n).toFixed(1):'—',days=new Set(entries.map(e=>e.date)).size;
+ $('totalStat').textContent=n;$('avgStat').textContent=avg;$('daysStat').textContent=days;$('lastStat').textContent=n?[...entries].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0].date:'—';
+ const counts={};entries.forEach(e=>e.triggers.forEach(t=>counts[t]=(counts[t]||0)+1));
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ $('triggerStats').innerHTML=sorted.length?sorted.map(([t,c])=>`<div class="barrow"><span>${esc(t)}</span><div class="bar"><div class="fill" style="width:${100*c/n}%"></div></div><b>${c}</b></div>`).join(''):'<div class="empty">Log a few episodes to see selected triggers here.</div>';
+ const recent=[...entries].sort((a,b)=>(a.date+b.time).localeCompare(b.date+a.time)).slice(-12);
+ $('severityChart').innerHTML=recent.length?recent.map(e=>`<div class="barrow"><span>${esc(e.date.slice(5))} ${esc(e.time)}</span><div class="bar"><div class="fill" style="width:${e.severity*10}%"></div></div><b>${e.severity}</b></div>`).join(''):'<div class="empty">Your severity history will appear here.</div>';
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('csv').addEventListener('click',()=>{if(!entries.length){alert('There are no entries to export yet.');return}const cols=['date','time','severity','duration','triggers','food','medication','symptoms','relief','notes'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[cols.join(','),...entries.map(e=>cols.map(c=>q(Array.isArray(e[c])?e[c].join('; '):e[c])).join(','))];download('nausea-log.csv','\ufeff'+rows.join('\n'),'text/csv;charset=utf-8')});
+$('json').addEventListener('click',()=>download('nausea-log-backup.json',JSON.stringify({format:'nausea-log-backup-v1',exportedAt:new Date().toISOString(),entries},null,2),'application/json'));
+$('restore').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=Array.isArray(data)?data:data.entries;if(!Array.isArray(incoming))throw Error();if(confirm(`Import ${incoming.length} entries? Existing entries will be kept; duplicates are possible.`)){entries=[...entries,...incoming];persist();alert('Backup imported.')}}catch{alert('That file does not look like a valid Nausea Log backup.')}ev.target.value=''});
+$('clear').addEventListener('click',()=>{if(confirm('Permanently delete all entries stored in this browser? Export a backup first if you may need them.')){entries=[];persist();renderInsights();alert('All entries deleted from this browser.')}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
